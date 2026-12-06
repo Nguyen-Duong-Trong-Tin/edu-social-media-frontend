@@ -33,11 +33,11 @@ export interface IGroupTaskSubmissionCreate {
   groupTaskId: number;
 }
 
+// A submission stays on its task: one submission per task, lateness is judged against that task's deadline
 export interface IGroupTaskSubmissionUpdate {
   name?: string;
   description?: string;
   comment?: string;
-  groupTaskId?: number;
 }
 
 export interface IGroupTaskSubmissionsState {
