@@ -2,25 +2,17 @@
   <PopoverRoot :open="isOpen" @update:open="isOpen = $event">
     <PopoverAnchor as-child>
       <div
-        class="flex min-h-9 w-full cursor-text flex-wrap items-center gap-1 rounded-md border border-input bg-white px-1.5 py-1 shadow-xs transition-[color,box-shadow] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50"
+        class="flex min-h-9 w-full cursor-text flex-wrap items-center gap-1 rounded-md border border-input bg-white px-1.5 py-1 shadow-xs transition-[color,box-shadow] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 dark:bg-input/30"
         @mousedown.self.prevent="input?.focus()"
       >
-        <span
+        <RemovableChip
           v-for="user in users"
           :key="user.id"
-          class="flex min-w-0 max-w-full items-center gap-1.5 rounded bg-slate-100 py-0.5 pl-1 text-sm"
+          :label="user.fullName"
+          @remove="remove(user.id)"
         >
           <UserAvatar :user-id="user.id" :name="user.fullName" :avatar="user.avatar" :size="18" />
-          <span class="truncate">{{ user.fullName }}</span>
-          <button
-            type="button"
-            :aria-label="`Bỏ ${user.fullName}`"
-            class="rounded p-1 text-slate-400 hover:text-slate-700"
-            @click="remove(user.id)"
-          >
-            <X :size="14" aria-hidden="true" />
-          </button>
-        </span>
+        </RemovableChip>
         <input
           :id="id"
           ref="input"
@@ -35,27 +27,27 @@
           :aria-activedescendant="active ? optionId(active.id) : undefined"
           :placeholder="users.length ? undefined : placeholder"
           class="h-6 min-w-24 flex-1 bg-transparent px-1 text-base outline-none placeholder:text-muted-foreground md:text-sm"
-          @input="isOpen = true"
+          @input="onInput"
           @click="isOpen = true"
           @blur="isOpen = false"
           @keydown="onKeydown"
         />
       </div>
     </PopoverAnchor>
-    <PopoverPortal>
+    <PopoverPortal :to="portalTarget">
       <!-- The focus stays in the field -->
       <PopoverContent
         align="start"
         :side-offset="4"
         :collision-padding="8"
-        class="z-50 w-[var(--reka-popover-trigger-width)] rounded-xl border border-slate-100 bg-white p-1 font-hanken text-sm text-slate-800 shadow-lg"
+        class="z-50 w-[var(--reka-popover-trigger-width)] rounded-xl border border-slate-100 bg-white p-1 font-hanken text-sm text-slate-800 shadow-lg dark:border-border dark:bg-popover dark:text-popover-foreground"
         @open-auto-focus.prevent
         @close-auto-focus.prevent
         @interact-outside.prevent
         @mousedown.prevent
       >
         <LoadingSpinner v-if="isLoading" :size="20" class="py-3" />
-        <p v-else-if="!options.length" class="px-3 py-2 text-slate-500">
+        <p v-else-if="!options.length" class="px-3 py-2 text-slate-500 dark:text-muted-foreground">
           {{ isTooShort ? 'Nhập ít nhất 2 ký tự để tìm' : 'Không tìm thấy ai' }}
         </p>
         <ul
@@ -71,7 +63,7 @@
             role="option"
             :aria-selected="index === activeIndex"
             class="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5"
-            :class="{ 'bg-slate-100': index === activeIndex }"
+            :class="{ 'bg-slate-100 dark:bg-muted': index === activeIndex }"
             @mousemove="activeIndex = index"
             @click="pick(user)"
           >
@@ -95,14 +87,15 @@
 </template>
 
 <script setup lang="ts">
-import { X } from '@lucide/vue'
 import { PopoverAnchor, PopoverContent, PopoverPortal, PopoverRoot } from 'reka-ui'
 import { computed, ref, shallowRef, useId, useTemplateRef, watch } from 'vue'
 
 import { searchUsersApi } from '@/apis/users'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import RemovableChip from '@/components/common/RemovableChip.vue'
 import UserAvatar from '@/components/common/UserAvatar.vue'
 import { Button } from '@/components/ui/button'
+import { usePortalTarget } from '@/composables/usePortalTarget'
 import type { ICallee } from '@/interfaces/meetings'
 
 const SEARCH_DELAY_MS = 300
@@ -123,6 +116,7 @@ withDefaults(
 const users = defineModel<ICallee[]>({ required: true })
 const emit = defineEmits<{ call: [user: ICallee] }>()
 
+const portalTarget = usePortalTarget()
 const listId = useId()
 const optionId = (userId: number) => `${listId}-${userId}`
 
@@ -169,6 +163,12 @@ const pick = ({ id, fullName, avatar }: ICallee) => {
   users.value = [...users.value, { id, fullName, avatar }]
   text.value = ''
   isOpen.value = false
+}
+
+const onInput = (event: Event) => {
+  isOpen.value = true
+  // v-model leaves out the word still being composed, which on phones is every last word
+  text.value = (event.target as HTMLInputElement).value
 }
 
 const remove = (userId: number) => {

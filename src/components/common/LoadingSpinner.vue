@@ -1,6 +1,6 @@
 <template>
   <div role="status" class="flex justify-center">
-    <LoaderCircle class="animate-spin text-blue-600" :size="size" aria-hidden="true" />
+    <LoaderCircle class="animate-spin text-primary" :size="size" aria-hidden="true" />
     <span class="sr-only">Đang tải…</span>
   </div>
 </template>

@@ -43,25 +43,7 @@
 
     <fieldset>
       <legend class="mb-2 text-sm font-semibold text-slate-700">Quyền truy cập</legend>
-      <div class="flex flex-col gap-2">
-        <label
-          v-for="{ value, label, description } in ACCESS_TYPES"
-          :key="value"
-          class="flex cursor-pointer items-start gap-2.5 text-sm"
-        >
-          <input
-            v-model="form.accessType"
-            type="radio"
-            :name="`${id}-access`"
-            :value="value"
-            class="mt-0.5 h-4 w-4 shrink-0 accent-blue-600"
-          />
-          <span>
-            <span class="font-semibold">{{ label }}</span>
-            <span class="block text-xs text-slate-500">{{ description }}</span>
-          </span>
-        </label>
-      </div>
+      <RadioList v-model="form.accessType" label="Quyền truy cập" :options="ACCESS_TYPES" />
     </fieldset>
 
     <label class="flex cursor-pointer items-center gap-2.5 text-sm">
@@ -88,7 +70,7 @@
 
 <script setup lang="ts">
 import dayjs from 'dayjs'
-import { computed, reactive, ref, shallowRef, useId } from 'vue'
+import { computed, reactive, ref, shallowRef } from 'vue'
 import { toast } from 'vue-sonner'
 
 import { getMyGroupsApi } from '@/apis/groups'
@@ -101,6 +83,7 @@ import {
 } from '@/apis/meetings'
 import FormField from '@/components/common/FormField.vue'
 import LoadingButton from '@/components/common/LoadingButton.vue'
+import RadioList from '@/components/common/RadioList.vue'
 import SelectInput from '@/components/common/SelectInput.vue'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -121,8 +104,6 @@ const DEFAULT_MINUTES = 60
 const MAX_TITLE_LENGTH = 255
 // Value of the group field for a personal meeting
 const NO_GROUP = 0
-
-const id = useId()
 
 const getInitialValues = () => {
   const { meeting, defaultGroupId } = props

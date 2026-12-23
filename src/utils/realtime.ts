@@ -40,6 +40,7 @@ const socialQueue = createQueue<SocialEvent>('/user/queue/social')
 const connectionHandlers = new Set<ConnectionHandler>()
 
 let isRefused = false
+let isLost = false
 
 const emitConnection = (connected: boolean) =>
   connectionHandlers.forEach((handler) => handler(connected))
@@ -63,6 +64,7 @@ const client = new Client({
   onConnect: () => {
     meetingQueue.subscribe()
     socialQueue.subscribe()
+    isLost = false
     emitConnection(true)
   },
 
@@ -70,8 +72,14 @@ const client = new Client({
     isRefused = true
   },
 
-  onWebSocketClose: () => emitConnection(false),
+  onWebSocketClose: () => {
+    isLost = true
+    emitConnection(false)
+  },
 })
+
+// The connection broke, and is not back yet
+export const isRealtimeLost = () => isLost
 
 export const connectRealtime = () => client.activate()
 

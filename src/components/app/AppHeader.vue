@@ -51,13 +51,10 @@
           >
             <AppIcon :name="link.icon" :size="22" :filled="isOpen(link.to)" />
             <span class="hidden xl:inline">{{ link.label }}</span>
-            <span
-              v-if="link.count"
-              class="absolute left-6 top-0 min-w-[1.125rem] rounded-full bg-red-500 px-1 text-center text-[11px] font-bold leading-[1.125rem] text-white ring-2 ring-white"
-              aria-hidden="true"
-            >
-              {{ link.count > 99 ? '99+' : link.count }}
-            </span>
+            <CountBadge
+              :count="link.count"
+              class="absolute left-6 top-0 bg-red-500 ring-2 ring-white"
+            />
           </router-link>
         </nav>
 
@@ -91,6 +88,7 @@ import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import AppIcon from '@/components/common/AppIcon.vue'
+import CountBadge from '@/components/common/CountBadge.vue'
 import { useFriendRequestCount } from '@/composables/useFriendRequestCount'
 
 import AccountMenu from './AccountMenu.vue'

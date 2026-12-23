@@ -1,51 +1,25 @@
 <template>
-  <AlertDialogRoot :open="open" @update:open="setOpen">
-    <AlertDialogPortal>
-      <AlertDialogOverlay class="fixed inset-0 z-50 bg-slate-950/50" />
-      <AlertDialogContent
-        class="fixed left-1/2 top-1/2 z-50 flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 flex-col gap-5 rounded-2xl bg-white p-6 font-hanken text-slate-800 shadow-xl outline-none"
-        :aria-describedby="description ? undefined : ''"
-        @escape-key-down="isBusy && $event.preventDefault()"
-      >
-        <div>
-          <AlertDialogTitle class="text-lg font-bold text-slate-900 [overflow-wrap:anywhere]">
-            {{ title }}
-          </AlertDialogTitle>
-          <AlertDialogDescription v-if="description" class="mt-1 text-sm text-slate-600">
-            {{ description }}
-          </AlertDialogDescription>
-        </div>
-        <div class="flex justify-end gap-2">
-          <Button variant="outline" class="px-4" :disabled="isBusy" @click="setOpen(false)">
-            {{ cancelText }}
-          </Button>
-          <LoadingButton
-            class="px-4"
-            :class="{ 'bg-red-600 text-white hover:bg-red-700': dangerous }"
-            :loading="isBusy"
-            @click="confirm"
-          >
-            {{ confirmText }}
-          </LoadingButton>
-        </div>
-      </AlertDialogContent>
-    </AlertDialogPortal>
-  </AlertDialogRoot>
+  <AlertBox :open="open" :title="title" :description="description" @escape="close">
+    <Button variant="outline" class="px-4" :disabled="isBusy" @click="close">
+      {{ cancelText }}
+    </Button>
+    <LoadingButton
+      class="px-4"
+      :class="{ 'bg-red-600 text-white hover:bg-red-700': dangerous }"
+      :loading="isBusy"
+      @click="confirm"
+    >
+      {{ confirmText }}
+    </LoadingButton>
+  </AlertBox>
 </template>
 
 <script setup lang="ts">
-import {
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogOverlay,
-  AlertDialogPortal,
-  AlertDialogRoot,
-  AlertDialogTitle,
-} from 'reka-ui'
 import { ref } from 'vue'
 
 import { Button } from '@/components/ui/button'
 
+import AlertBox from './AlertBox.vue'
 import LoadingButton from './LoadingButton.vue'
 
 const props = withDefaults(
@@ -65,8 +39,8 @@ const emit = defineEmits<{ 'update:open': [open: boolean] }>()
 
 const isBusy = ref(false)
 
-const setOpen = (open: boolean) => {
-  if (!isBusy.value) emit('update:open', open)
+const close = () => {
+  if (!isBusy.value) emit('update:open', false)
 }
 
 const confirm = async () => {
@@ -76,7 +50,7 @@ const confirm = async () => {
     await props.action()
   } finally {
     isBusy.value = false
-    setOpen(false)
+    close()
   }
 }
 </script>

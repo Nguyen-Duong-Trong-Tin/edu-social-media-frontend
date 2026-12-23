@@ -11,7 +11,7 @@
     </select>
     <ChevronDown
       :size="16"
-      class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400"
+      class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-muted-foreground"
       aria-hidden="true"
     />
   </div>

@@ -9,6 +9,7 @@ import type {
 import {
   connectRealtime,
   disconnectRealtime,
+  isRealtimeLost,
   onMeetingEvent,
   onRealtimeConnection,
   onSocialEvent,
@@ -58,7 +59,7 @@ export const useSocialEvent = <T extends SocialEventType>(
 
 // Runs when the connection is back: events sent in the meantime were lost
 export const useReconnect = (handler: () => void) => {
-  let wasLost = false
+  let wasLost = isRealtimeLost()
   onScopeDispose(
     onRealtimeConnection((connected) => {
       if (connected && wasLost) handler()

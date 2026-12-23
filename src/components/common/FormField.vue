@@ -1,6 +1,8 @@
 <template>
   <div class="flex flex-col gap-1.5">
-    <label :for="id" class="text-sm font-semibold text-slate-700">{{ label }}</label>
+    <label :for="id" class="text-sm font-semibold text-slate-700 dark:text-foreground">{{
+      label
+    }}</label>
     <slot
       :field="{
         id,
@@ -8,7 +10,14 @@
         'aria-describedby': error ? `${id}-error` : undefined,
       }"
     />
-    <p v-if="error" :id="`${id}-error`" role="alert" class="text-sm text-red-600">{{ error }}</p>
+    <p
+      v-if="error"
+      :id="`${id}-error`"
+      role="alert"
+      class="text-sm text-red-600 dark:text-destructive"
+    >
+      {{ error }}
+    </p>
   </div>
 </template>
 
