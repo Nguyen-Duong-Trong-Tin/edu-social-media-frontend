@@ -4,6 +4,9 @@ import RegisterView from '@/views/register/RegisterView.vue'
 import LoginView from '@/views/login/LoginView.vue'
 import HomeView from '@/views/home/HomeView.vue'
 import ProfileView from '@/views/profile/ProfileView.vue'
+import UserProfileView from '@/views/profile/UserProfileView.vue'
+import FriendsView from '@/views/friends/FriendsView.vue'
+import SearchView from '@/views/search/SearchView.vue'
 import { getAccessToken, getSafeRedirect, isPublicPath, LOGIN_PATH } from '@/utils/session'
 
 const router = createRouter({
@@ -37,6 +40,21 @@ const router = createRouter({
           path: 'profile',
           name: 'profile',
           component: ProfileView,
+        },
+        {
+          path: 'profile/:slug',
+          name: 'user-profile',
+          component: UserProfileView,
+        },
+        {
+          path: 'friends',
+          name: 'friends',
+          component: FriendsView,
+        },
+        {
+          path: 'search',
+          name: 'search',
+          component: SearchView,
         },
       ],
     },

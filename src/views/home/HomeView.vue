@@ -22,7 +22,7 @@
 
         <div class="border-t border-slate-50 mt-5 pt-4 grid grid-cols-2 text-center divide-x divide-slate-100">
           <div>
-            <span class="block text-lg font-extrabold text-slate-800">248</span>
+            <span class="block text-lg font-extrabold text-slate-800">{{ profile?.friendCount ?? '–' }}</span>
             <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Connections</span>
           </div>
           <div>
@@ -296,8 +296,10 @@
 import { computed, ref } from 'vue'
 import { toast } from 'vue-sonner'
 import { useAuth } from '@/composables/useAuth'
+import { useUserProfile } from '@/composables/useUserProfile'
 
 const { currentUser } = useAuth()
+const { profile } = useUserProfile(() => currentUser.value?.slug)
 const userName = computed(() => currentUser.value?.fullName ?? '')
 const userAvatar = computed(() => currentUser.value?.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150')
 const userBio = computed(() => currentUser.value?.bio || 'Computer Science Student')

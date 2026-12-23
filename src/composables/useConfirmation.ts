@@ -4,6 +4,7 @@ export interface IConfirmation {
   title: string
   description?: string
   confirmText: string
+  cancelText?: string
   dangerous?: boolean
   action: () => Promise<unknown> | void
 }

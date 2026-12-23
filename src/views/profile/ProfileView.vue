@@ -144,14 +144,19 @@
               <div class="space-y-1 md:pb-2">
                 <h1 class="text-3xl font-extrabold text-slate-900 tracking-tight">{{ user.fullName }}</h1>
                 <p class="text-slate-500 font-semibold text-sm flex justify-center md:justify-start items-center gap-1">
-                  248 connections • Computer Science Student
+                  {{ profile?.friendCount ?? 0 }} connections • Computer Science Student
                 </p>
                 <!-- Avatar overlap group (Friends list preview style) -->
-                <div class="flex justify-center md:justify-start -space-x-2 overflow-hidden py-1">
-                  <img class="inline-block h-8 w-8 rounded-full ring-2 ring-white" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100" alt="" />
-                  <img class="inline-block h-8 w-8 rounded-full ring-2 ring-white" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100" alt="" />
-                  <img class="inline-block h-8 w-8 rounded-full ring-2 ring-white" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100" alt="" />
-                  <img class="inline-block h-8 w-8 rounded-full ring-2 ring-white" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100" alt="" />
+                <div v-if="friends?.length" class="flex justify-center md:justify-start -space-x-2 py-1">
+                  <UserAvatar
+                    v-for="{ user: friend } in friends.slice(0, 4)"
+                    :key="friend.id"
+                    :user-id="friend.id"
+                    :name="friend.fullName"
+                    :avatar="friend.avatar"
+                    :size="32"
+                    class="ring-2 ring-white"
+                  />
                 </div>
               </div>
             </div>
@@ -290,22 +295,7 @@
           </div>
 
           <!-- Connections / Friends Card -->
-          <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4">
-            <div class="flex justify-between items-start">
-              <div>
-                <h2 class="text-xl font-extrabold text-slate-900 hover:underline cursor-pointer">Connections</h2>
-                <p class="text-xs text-slate-400 font-semibold mt-0.5">248 mutual connections</p>
-              </div>
-              <a href="#" class="text-sm text-blue-600 hover:bg-blue-50/50 px-3 py-1.5 rounded-lg font-semibold transition-colors">See all connections</a>
-            </div>
-
-            <div class="grid grid-cols-3 gap-x-2 gap-y-4">
-              <div v-for="friend in friends" :key="friend.name" class="space-y-1 cursor-pointer">
-                <img :src="friend.avatar" class="w-full h-20 object-cover rounded-lg hover:opacity-90 transition-opacity border border-slate-100" />
-                <p class="text-xs font-bold text-slate-800 truncate">{{ friend.name }}</p>
-              </div>
-            </div>
-          </div>
+          <FriendsSection v-if="profile" :profile="profile" :friends="friends" :has-failed="hasFriendsFailed" />
 
         </div>
 
@@ -465,11 +455,17 @@
 import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { uploadUserAvatarOrCoverApi, updateUserApi } from '@/apis/users'
 import { toast } from 'vue-sonner'
+import UserAvatar from '@/components/common/UserAvatar.vue'
+import FriendsSection from '@/components/users/FriendsSection.vue'
 import { useAuth } from '@/composables/useAuth'
+import { useFriendsPreview } from '@/composables/useFriendsPreview'
+import { useUserProfile } from '@/composables/useUserProfile'
 
 const { currentUser, isLoading, setCurrentUser } = useAuth()
 // Shared with the header, which shows the new picture at once
 const user = computed({ get: () => currentUser.value, set: setCurrentUser })
+const { profile } = useUserProfile(() => currentUser.value?.slug)
+const { friends, hasFailed: hasFriendsFailed } = useFriendsPreview(() => profile.value)
 const activeTab = ref('Posts')
 const showAvatarMenu = ref(false)
 const avatarContainerRef = ref<HTMLElement | null>(null)
@@ -601,15 +597,6 @@ const handleClickOutside = (e: MouseEvent) => {
 }
 
 const tabs = ['Posts', 'About', 'Friends', 'Photos', 'Videos', 'More']
-
-const friends = ref([
-  { name: 'Sarah Chen', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100' },
-  { name: 'David Vance', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100' },
-  { name: 'Liam Johnson', avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100' },
-  { name: 'Emma Wilson', avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100' },
-  { name: 'Alex Thompson', avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100' },
-  { name: 'Jessica Miller', avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100' }
-])
 
 const userPosts = ref([
   {

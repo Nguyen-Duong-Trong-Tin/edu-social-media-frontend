@@ -17,7 +17,7 @@
         </div>
         <div class="flex justify-end gap-2">
           <Button variant="outline" class="px-4" :disabled="isBusy" @click="setOpen(false)">
-            Huỷ
+            {{ cancelText }}
           </Button>
           <LoadingButton
             class="px-4"
@@ -48,15 +48,19 @@ import { Button } from '@/components/ui/button'
 
 import LoadingButton from './LoadingButton.vue'
 
-const props = defineProps<{
-  open: boolean
-  title: string
-  description?: string
-  confirmText: string
-  dangerous?: boolean
-  // Tells by itself what went wrong. The dialog closes when it is done, either way
-  action: () => Promise<unknown> | void
-}>()
+const props = withDefaults(
+  defineProps<{
+    open: boolean
+    title: string
+    description?: string
+    confirmText: string
+    cancelText?: string
+    dangerous?: boolean
+    // Tells by itself what went wrong. The dialog closes when it is done, either way
+    action: () => Promise<unknown> | void
+  }>(),
+  { description: undefined, cancelText: 'Huỷ' },
+)
 const emit = defineEmits<{ 'update:open': [open: boolean] }>()
 
 const isBusy = ref(false)
