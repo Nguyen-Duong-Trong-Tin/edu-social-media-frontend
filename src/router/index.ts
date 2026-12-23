@@ -8,6 +8,7 @@ import UserProfileView from '@/views/profile/UserProfileView.vue'
 import FriendsView from '@/views/friends/FriendsView.vue'
 import SearchView from '@/views/search/SearchView.vue'
 import MeetView from '@/views/meet/MeetView.vue'
+import { normalizeMeetingCode } from '@/utils/meetingCode'
 import { getAccessToken, getSafeRedirect, isPublicPath, LOGIN_PATH } from '@/utils/session'
 
 const router = createRouter({
@@ -63,6 +64,19 @@ const router = createRouter({
           component: MeetView,
         },
       ],
+    },
+    {
+      // Without requiresAuth: guests may join meetings that allow them
+      path: '/meet/:code',
+      name: 'meeting',
+      component: () => import('@/views/meet/MeetingView.vue'),
+      beforeEnter: (to) => {
+        const code = normalizeMeetingCode(String(to.params.code))
+        if (!code && !getAccessToken()) {
+          return { path: LOGIN_PATH, query: { redirect: to.fullPath }, replace: true }
+        }
+        if (code && code !== to.params.code) return { ...to, params: { code }, replace: true }
+      },
     },
   ],
 })
