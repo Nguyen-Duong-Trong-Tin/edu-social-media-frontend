@@ -19,17 +19,7 @@
   <main v-else class="flex flex-grow flex-col bg-[#f0f2f5]">
     <div class="border-b border-slate-200 bg-white shadow-sm">
       <div class="mx-auto w-full max-w-[1095px]">
-        <div
-          class="h-[180px] overflow-hidden rounded-b-xl bg-gradient-to-r from-blue-400 via-indigo-500 to-purple-600 md:h-[350px]"
-        >
-          <img
-            v-if="profile.coverPhoto"
-            :src="profile.coverPhoto"
-            alt=""
-            referrerpolicy="no-referrer"
-            class="h-full w-full object-cover"
-          />
-        </div>
+        <CoverPhoto :src="profile.coverPhoto" class="h-[180px] rounded-b-xl md:h-[350px]" />
 
         <div
           class="relative flex flex-col items-center justify-between gap-6 px-4 pb-6 sm:px-8 md:flex-row md:items-end"
@@ -121,6 +111,7 @@ import { computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import AppIcon from '@/components/common/AppIcon.vue'
+import CoverPhoto from '@/components/common/CoverPhoto.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import PageMessage from '@/components/common/PageMessage.vue'
 import UserAvatar from '@/components/common/UserAvatar.vue'

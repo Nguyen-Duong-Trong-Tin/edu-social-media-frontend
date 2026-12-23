@@ -8,6 +8,8 @@ import UserProfileView from '@/views/profile/UserProfileView.vue'
 import FriendsView from '@/views/friends/FriendsView.vue'
 import SearchView from '@/views/search/SearchView.vue'
 import MeetView from '@/views/meet/MeetView.vue'
+import MyGroupsView from '@/views/groups/MyGroupsView.vue'
+import GroupView from '@/views/groups/GroupView.vue'
 import { normalizeMeetingCode } from '@/utils/meetingCode'
 import { getAccessToken, getSafeRedirect, isPublicPath, LOGIN_PATH } from '@/utils/session'
 
@@ -62,6 +64,17 @@ const router = createRouter({
           path: 'meet',
           name: 'meet',
           component: MeetView,
+        },
+        {
+          path: 'groups',
+          name: 'groups',
+          component: MyGroupsView,
+        },
+        {
+          path: 'groups/:slug',
+          name: 'group',
+          component: GroupView,
+          props: true,
         },
       ],
     },

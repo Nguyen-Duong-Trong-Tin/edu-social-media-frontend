@@ -98,8 +98,8 @@ import { Input } from '@/components/ui/input'
 import { useMeetingEvent } from '@/composables/useRealtime'
 import type { IMeeting } from '@/interfaces/meetings'
 import type { IMenuAction } from '@/interfaces/ui'
+import { tryMeetingAction } from '@/utils/meetingAction'
 import { normalizeMeetingCode } from '@/utils/meetingCode'
-import { getMeetingErrorMessage } from '@/utils/meetingError'
 
 const route = useRoute()
 const router = useRouter()
@@ -144,13 +144,11 @@ useMeetingEvent(['MEETING_STARTED', 'MEETING_INVITED'], load)
 
 const createNow = async (onCreated: (code: string) => void) => {
   isCreating.value = true
-  try {
-    onCreated((await createMeetingApi({})).data.code)
-  } catch (error) {
-    toast.error(getMeetingErrorMessage(error, 'Không tạo được cuộc họp'))
-  } finally {
-    isCreating.value = false
-  }
+  await tryMeetingAction(
+    async () => onCreated((await createMeetingApi({})).data.code),
+    'Không tạo được cuộc họp',
+  )
+  isCreating.value = false
 }
 
 const newMeetingActions: IMenuAction[] = [
