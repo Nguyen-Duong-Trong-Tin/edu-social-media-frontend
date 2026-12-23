@@ -7,6 +7,7 @@ import ProfileView from '@/views/profile/ProfileView.vue'
 import UserProfileView from '@/views/profile/UserProfileView.vue'
 import FriendsView from '@/views/friends/FriendsView.vue'
 import SearchView from '@/views/search/SearchView.vue'
+import MeetView from '@/views/meet/MeetView.vue'
 import { getAccessToken, getSafeRedirect, isPublicPath, LOGIN_PATH } from '@/utils/session'
 
 const router = createRouter({
@@ -55,6 +56,11 @@ const router = createRouter({
           path: 'search',
           name: 'search',
           component: SearchView,
+        },
+        {
+          path: 'meet',
+          name: 'meet',
+          component: MeetView,
         },
       ],
     },
