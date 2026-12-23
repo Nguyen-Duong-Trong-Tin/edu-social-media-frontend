@@ -1,4 +1,4 @@
-import axios, { type AxiosResponse, type InternalAxiosRequestConfig } from 'axios'
+import axios, { AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios'
 
 import configs from '@/configs'
 import type { IResponse } from '@/interfaces'
@@ -27,17 +27,24 @@ const getBearer = () => {
   return accessToken ? `Bearer ${accessToken}` : undefined
 }
 
+// Firefox ends the requests of a page that is being left without an error, and axios takes that for
+// an answer
+const failWithoutStatus = <T extends AxiosResponse>(response: T) => {
+  if (!response.status) throw new AxiosError('No answer', AxiosError.ERR_NETWORK, response.config)
+  return response
+}
+
 const requestNewAccessToken = async () => {
   const accessToken = getAccessToken()
   const refreshToken = getRefreshToken()
   if (!accessToken || !refreshToken) throw new Error('No session to refresh')
 
   // Plain axios: a 401 here must not go through the interceptors below
-  const { data } = await axios.post<IResponse<IAuthRefreshTokenResponse>>(
+  const response = await axios.post<IResponse<IAuthRefreshTokenResponse>>(
     `${configs.API_BASE_URL}/v1/auth/refresh-token`,
     { accessToken, refreshToken },
   )
-  saveAccessToken(data.data.accessToken)
+  saveAccessToken(failWithoutStatus(response).data.data.accessToken)
 }
 
 let refreshing: Promise<void> | null = null
@@ -63,6 +70,7 @@ axiosApi.interceptors.request.use((config) => {
   return config
 })
 
+axiosApi.interceptors.response.use(failWithoutStatus)
 axiosApi.interceptors.response.use(
   // Files need their headers too, see downloadApi
   (response) => (response.config.responseType === 'blob' ? response : response.data),
