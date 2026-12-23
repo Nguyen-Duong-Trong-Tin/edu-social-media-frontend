@@ -1,7 +1,7 @@
 import type { IAuthLogin, IAuthLoginResponse, IAuthLoginUser, IAuthLoginUserResponse, IAuthRefreshTokenResponse, IAuthRegister, IAuthRegisterResponse, IRefreshToken } from "@/interfaces/auth";
 import type { IUser } from "@/interfaces/users";
 
-import axiosApi from ".";
+import axiosApi, { LOGIN_URL, LOGOUT_URL } from ".";
 import type { IResponse } from "@/interfaces";
 
 export const loginAuthApi = async (payload: IAuthLogin) => {
@@ -10,7 +10,7 @@ export const loginAuthApi = async (payload: IAuthLogin) => {
 };
 
 export const loginUserAuthApi = async (payload: IAuthLoginUser) => {
-  const response = await axiosApi.post("v1/auth/user/login", payload);
+  const response = await axiosApi.post(LOGIN_URL, payload);
   return response as unknown as IResponse<IAuthLoginUserResponse>;
 }
 
@@ -40,6 +40,7 @@ export const verifyTokenAuthApi = async () => {
 }
 
 export const logoutAuthApi = async () => {
-  const response = await axiosApi.post("v1/auth/logout");
+  // The timeout keeps the logout button from hanging on an unreachable backend
+  const response = await axiosApi.post(LOGOUT_URL, undefined, { timeout: 5000 });
   return response;
 }

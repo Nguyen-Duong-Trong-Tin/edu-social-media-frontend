@@ -14,6 +14,12 @@ export interface IGroup {
   updatedAt: string;
 }
 
+export interface IMyGroup extends IGroup {
+  // Null when the caller is not a member
+  myRole: "OWNER" | "TEACHER" | "MEMBER" | null;
+  myStatus: "PENDING" | "APPROVED" | null;
+}
+
 export interface IGroupsFind extends ISpecification {
   name?: string;
   groupTopicId?: number;

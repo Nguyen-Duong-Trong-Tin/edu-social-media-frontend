@@ -1,4 +1,6 @@
 import { createStore } from "vuex";
+import auth from "./modules/auth";
+import friends from "./modules/friends";
 import settingSidebarLinks from "./modules/settingSidebarLinks";
 import users from "./modules/users";
 import groupTopics from "./modules/groupTopics";
@@ -16,6 +18,8 @@ export default createStore({
   mutations: {},
   actions: {},
   modules: {
+    auth,
+    friends,
     settingSidebarLinks,
     users,
     groupTopics,

@@ -51,3 +51,9 @@ export interface IRefreshToken {
 export interface IAuthRefreshTokenResponse {
   accessToken: string;
 }
+
+export interface IAuthState {
+  currentUser: IUser | null;
+  // Only while the user is loaded for the first time
+  isLoading: boolean;
+}

@@ -1,5 +1,5 @@
-import axiosApi from ".";
-import type { IGroupCreate, IGroupsFind, IGroupUpdate } from "@/interfaces/groups";
+import axiosApi, { http } from ".";
+import type { IGroupCreate, IGroupsFind, IGroupUpdate, IMyGroup } from "@/interfaces/groups";
 
 export const findGroupsApi = async (params: IGroupsFind) => {
   const response = await axiosApi.get("v1/groups", { params });
@@ -20,3 +20,9 @@ export const deleteGroupApi = async (id: number) => {
   const response = await axiosApi.delete(`v1/groups/${id}`);
   return response;
 };
+
+// Groups the current user is an approved member of
+export const getMyGroupsApi = () => http.get<IMyGroup[]>("v1/groups/my");
+
+export const getGroupBySlugApi = (slug: string) =>
+  http.get<IMyGroup>(`v1/groups/slug/${encodeURIComponent(slug)}`);

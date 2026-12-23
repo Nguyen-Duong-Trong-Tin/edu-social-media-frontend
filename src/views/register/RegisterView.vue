@@ -168,7 +168,7 @@
 
             <!-- Login Instead -->
             <router-link class="block w-full text-center py-3 border border-[#c2c6d8] rounded-lg font-label-md text-[14px] font-semibold text-[#0050cd] hover:bg-[#f3f3f7] transition-colors"
-              to="/login">
+              :to="{ path: '/login', query: route.query }">
               Log in instead
             </router-link>
           </form>
@@ -210,8 +210,13 @@
 
 <script setup lang="ts">
 import { registerAuthApi } from '@/apis/auth';
+import { getErrorMessage } from '@/utils/apiError';
 import { ref, reactive } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { toast } from 'vue-sonner';
 
+const route = useRoute();
+const router = useRouter();
 const isSubmitting = ref(false);
 
 const form = reactive({
@@ -224,62 +229,34 @@ const form = reactive({
 });
 
 const handleRegister = async () => {
-  if (form.password !== form.confirmPassword) {
-    alert("Passwords do not match!");
+  const { fullName, email, password, confirmPassword, bio, terms } = form;
+
+  if (!terms) {
+    toast.error("You must agree to the Terms of Service and Privacy Policy.");
+    return;
+  }
+
+  if (password !== confirmPassword) {
+    toast.error("Passwords do not match!");
     return;
   }
 
   isSubmitting.value = true;
 
   try {
-    const { fullName, email, password, confirmPassword, bio, terms } = form;
-
-    if (!terms) {
-      alert("You must agree to the Terms of Service and Privacy Policy.");
-      isSubmitting.value = false;
-      return;
-    }
-
-    if (password !== confirmPassword) {
-      alert("Passwords do not match!");
-      isSubmitting.value = false;
-      return;
-    }
-
     await registerAuthApi({ fullName, email, password, bio });
+
+    toast.success("Your account has been created. Please log in.");
+    router.push({ path: '/login', query: route.query });
   } catch (error) {
-    const myError = error as { status: number };
-    if (myError.status === 400) {
-      alert("Invalid input. Please check your details and try again.");
-      return;
-    }
-
-    alert("Something went wrong!");
+    toast.error(getErrorMessage(error, "Something went wrong!"));
+  } finally {
+    isSubmitting.value = false;
   }
-
-  isSubmitting.value = false;
 };
 </script>
 
 <style scoped>
-@import url('https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200');
-
-.font-hanken {
-  font-family: 'Hanken Grotesk', sans-serif;
-}
-
-.material-symbols-outlined {
-  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-  display: inline-block;
-  line-height: 1;
-  text-transform: none;
-  letter-spacing: normal;
-  word-wrap: normal;
-  white-space: nowrap;
-  direction: ltr;
-}
-
 .form-input-focus:focus {
   box-shadow: 0 0 0 2px rgba(8, 102, 255, 0.2);
   border-color: #0050cd;

@@ -15,7 +15,10 @@
     "format": "prettier --write --experimental-cli src/"
   },
   "dependencies": {
+    "@livekit/components-core": "^0.12.17",
+    "@livekit/track-processors": "^0.9.1",
     "@lucide/vue": "^1.21.0",
+    "@stomp/stompjs": "^7.5.0",
     "@tanstack/vue-table": "^8.21.3",
     "@unovis/ts": "^1.6.5",
     "@unovis/vue": "^1.6.5",
@@ -23,7 +26,10 @@
     "axios": "^1.18.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "dayjs": "^1.11.23",
+    "livekit-client": "^2.26.3",
     "lucide-vue-next": "^1.0.0",
+    "markdown-it": "^15.2.1",
     "pinia": "^3.0.4",
     "reka-ui": "^2.10.0",
     "tailwind-merge": "^3.6.0",

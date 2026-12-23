@@ -1,5 +1,6 @@
-import axiosApi from ".";
-import type { IUser, IUserCreate, IUsersFind, IUserUpdate } from "@/interfaces/users";
+import axiosApi, { http } from ".";
+import type { IUserProfile } from "@/interfaces/friends";
+import type { IUser, IUserBrief, IUserChangePassword, IUserCreate, IUsersFind, IUserUpdate } from "@/interfaces/users";
 import type { IResponse } from "@/interfaces";
 
 export const findUsersApi = async (params: IUsersFind) => {
@@ -35,3 +36,15 @@ export const uploadUserAvatarOrCoverApi = async (userId: number, type: 'AVATAR' 
   });
   return response as unknown as IResponse<IUser>;
 };
+
+// The backend needs at least 2 characters: part of a name, or a whole email
+export const searchUsersApi = (q: string, limit = 10) =>
+  http.get<IUserBrief[]>("v1/users/search", { q, limit });
+
+// Fails with 404 when the user does not exist, or blocked the current user
+export const getUserProfileApi = (slug: string) =>
+  http.get<IUserProfile>(`v1/users/profile/${encodeURIComponent(slug)}`);
+
+// Logs the current user out everywhere, on this device too
+export const changePasswordApi = (payload: IUserChangePassword) =>
+  http.post<null>("v1/users/me/change-password", payload);

@@ -13,6 +13,8 @@ export interface IUser {
   updatedAt: string;
 }
 
+export type IUserBrief = Pick<IUser, "id" | "fullName" | "slug" | "avatar">;
+
 export interface IUsersFind extends ISpecification {
   fullName?: string;
   email?: string;
@@ -29,6 +31,11 @@ export interface IUserCreate {
 export interface IUserUpdate {
   fullName?: string;
   bio?: string;
+}
+
+export interface IUserChangePassword {
+  currentPassword: string;
+  newPassword: string;
 }
 
 export interface IUsersState {

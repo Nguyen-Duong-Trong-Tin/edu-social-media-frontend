@@ -1,29 +1,5 @@
 <template>
-  <div class="min-h-screen bg-[#f0f2f5] flex flex-col font-hanken text-slate-800">
-    <!-- Top Navigation Header -->
-    <header class="sticky top-0 z-50 bg-white border-b border-slate-200 py-2 shadow-sm">
-      <div class="max-w-[1280px] mx-auto px-6 flex items-center justify-between gap-4">
-        <!-- Logo -->
-        <router-link to="/" class="flex items-center gap-3 hover:opacity-90 transition-opacity">
-          <div class="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center shadow-md shadow-blue-500/20">
-            <span class="material-symbols-outlined text-white text-[24px]" style="font-variation-settings: 'FILL' 1;">school</span>
-          </div>
-          <span class="text-xl font-bold text-blue-700 tracking-tight">EduSocial</span>
-        </router-link>
-
-        <!-- Back to Home Link -->
-        <div class="flex items-center gap-4">
-          <router-link
-            to="/"
-            class="flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-blue-600 hover:bg-blue-50/50 rounded-xl transition-all"
-          >
-            <span class="material-symbols-outlined text-[20px]">home</span>
-            Home
-          </router-link>
-        </div>
-      </div>
-    </header>
-
+  <div class="flex-grow bg-[#f0f2f5] flex flex-col">
     <!-- Main Container -->
     <div v-if="isLoading" class="flex-grow flex flex-col items-center justify-center py-20 gap-4">
       <span class="material-symbols-outlined text-blue-600 text-[48px] animate-spin">progress_activity</span>
@@ -486,14 +462,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
-import { meUserAuthApi } from '@/apis/auth'
+import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { uploadUserAvatarOrCoverApi, updateUserApi } from '@/apis/users'
 import { toast } from 'vue-sonner'
-import type { IUser } from '@/interfaces/users'
+import { useAuth } from '@/composables/useAuth'
 
-const user = ref<IUser | null>(null)
-const isLoading = ref(true)
+const { currentUser, isLoading, setCurrentUser } = useAuth()
+// Shared with the header, which shows the new picture at once
+const user = computed({ get: () => currentUser.value, set: setCurrentUser })
 const activeTab = ref('Posts')
 const showAvatarMenu = ref(false)
 const avatarContainerRef = ref<HTMLElement | null>(null)
@@ -573,7 +549,7 @@ const handleCoverFileChange = async (e: Event) => {
 const handleRemoveCoverPhoto = () => {
   showCoverMenu.value = false
   if (!user.value) return
-  user.value.coverPhoto = null
+  user.value = { ...user.value, coverPhoto: null }
   toast.success("Cover photo removed successfully!")
 }
 
@@ -664,18 +640,8 @@ const userPosts = ref([
   }
 ])
 
-onMounted(async () => {
+onMounted(() => {
   document.addEventListener('click', handleClickOutside)
-  try {
-    const res = await meUserAuthApi()
-    if (res.status === 200 && res.data) {
-      user.value = res.data
-    }
-  } catch (error) {
-    console.error("Error fetching user profile:", error)
-  } finally {
-    isLoading.value = false
-  }
 })
 
 onUnmounted(() => {
@@ -710,24 +676,6 @@ const getHighResAvatar = (url: string | null) => {
 </script>
 
 <style scoped>
-@import url('https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200');
-
-.font-hanken {
-  font-family: 'Hanken Grotesk', sans-serif;
-}
-
-.material-symbols-outlined {
-  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-  display: inline-block;
-  line-height: 1;
-  text-transform: none;
-  letter-spacing: normal;
-  word-wrap: normal;
-  white-space: nowrap;
-  direction: ltr;
-}
-
 /* Hide scrollbar for Chrome, Safari and Opera */
 .scrollbar-none::-webkit-scrollbar {
   display: none;

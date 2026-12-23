@@ -64,6 +64,13 @@
             <h2 class="hidden lg:block font-semibold text-2xl text-on-surface mb-8 text-[#1a1c1f]">Log into EduSocial
             </h2>
 
+            <div v-if="lock" role="alert"
+              class="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 [overflow-wrap:anywhere]">
+              <p class="font-semibold">Tài khoản của bạn đang bị khoá</p>
+              <p v-if="lock.reason">Lý do: {{ lock.reason }}</p>
+              <p>{{ lock.until ? `Mở lại lúc ${dayjs(lock.until).format('HH:mm DD/MM/YYYY')}` : 'Khoá đến khi quản trị viên mở lại' }}</p>
+            </div>
+
             <form @submit.prevent="handleLogin" class="space-y-4">
               <div class="space-y-1.5">
                 <label class="font-semibold text-sm text-[#424656]" for="email">Email or mobile number</label>
@@ -72,7 +79,7 @@
                     :class="{ 'text-[#0050cd]': activeInput === 'email' }">mail</span>
                   <input v-model="form.email" @focus="activeInput = 'email'" @blur="activeInput = ''"
                     class="w-full pl-12 pr-4 py-3 border border-[#c2c6d8] rounded-xl focus:outline-none focus:border-[#0050cd] focus:ring-2 focus:ring-[#0050cd]/10 transition-all font-body-md bg-white text-[#1a1c1f] outline-none"
-                    id="email" name="email" placeholder="student@university.edu" type="text" required />
+                    id="email" name="email" placeholder="student@university.edu" type="text" autocomplete="username" required />
                 </div>
               </div>
 
@@ -83,7 +90,7 @@
                     :class="{ 'text-[#0050cd]': activeInput === 'password' }">lock</span>
                   <input v-model="form.password" @focus="activeInput = 'password'" @blur="activeInput = ''"
                     class="w-full pl-12 pr-4 py-3 border border-[#c2c6d8] rounded-xl focus:outline-none focus:border-[#0050cd] focus:ring-2 focus:ring-[#0050cd]/10 transition-all font-body-md bg-white text-[#1a1c1f] outline-none"
-                    id="password" name="password" placeholder="••••••••" type="password" required />
+                    id="password" name="password" placeholder="••••••••" type="password" autocomplete="current-password" required />
                 </div>
               </div>
 
@@ -106,7 +113,7 @@
               </div>
 
               <div class="flex justify-center">
-                <router-link to="/register"
+                <router-link :to="{ path: '/register', query: route.query }"
                   class="px-8 py-3 border-2 border-[#0866ff] text-[#0866ff] hover:bg-[#dbe1ff]/30 rounded-xl font-semibold text-sm transition-all active:scale-95 text-center">
                   Create new account
                 </router-link>
@@ -145,26 +152,35 @@
 
 <script setup lang="ts">
 import { ref, reactive } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
+import dayjs from 'dayjs'
 import { toast } from 'vue-sonner'
 
 import { loginUserAuthApi } from '@/apis/auth'
-import { setCookie } from '@/utils/cookie'
+import { useAuth } from '@/composables/useAuth'
+import { getErrors } from '@/utils/apiError'
+import { getSafeRedirect, saveSession } from '@/utils/session'
 import type { IResponse } from '@/interfaces'
 import type { IAuthLoginUser, IAuthLoginUserResponse } from '@/interfaces/auth'
 
+const route = useRoute()
 const router = useRouter()
+const { setCurrentUser } = useAuth()
 
 const isSubmitting = ref(false)
 const activeInput = ref('')
 
-const form = reactive({
+const form = reactive<IAuthLoginUser>({
   email: '',
   password: ''
 })
 
+// "until" is empty when only an admin can end it
+const lock = ref<{ reason: string, until: string } | null>(null)
+
 const handleLogin = async () => {
   isSubmitting.value = true
+  lock.value = null
   try {
     const response: IResponse<IAuthLoginUserResponse> = await loginUserAuthApi({
       email: form.email,
@@ -178,12 +194,17 @@ const handleLogin = async () => {
 
     const { data: { accessToken, refreshToken, user } } = response;
 
-    setCookie("accessToken", accessToken, 7);
-    setCookie("refreshToken", refreshToken, 7);
-    setCookie("email", user.email, 7);
+    saveSession(accessToken, refreshToken);
+    setCurrentUser(user);
 
-    router.push("/");
+    router.replace(getSafeRedirect(route.query.redirect));
   } catch (error) {
+    const [code, reason = '', until = ''] = getErrors(error);
+    if (code === "USER_LOCKED") {
+      lock.value = { reason, until };
+      return;
+    }
+
     const myError = error as { status: number };
     if (myError.status === 400) {
       toast.error("Invalid credentials!");
@@ -198,24 +219,6 @@ const handleLogin = async () => {
 </script>
 
 <style scoped>
-@import url('https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200');
-
-.font-hanken {
-  font-family: 'Hanken Grotesk', sans-serif;
-}
-
-.material-symbols-outlined {
-  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-  display: inline-block;
-  line-height: 1;
-  text-transform: none;
-  letter-spacing: normal;
-  word-wrap: normal;
-  white-space: nowrap;
-  direction: ltr;
-}
-
 .login-card-shadow {
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05), 0 8px 16px rgba(0, 0, 0, 0.1);
 }

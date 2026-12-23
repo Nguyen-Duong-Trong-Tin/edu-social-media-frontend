@@ -7,6 +7,13 @@ export default {
   ],
   theme: {
   	extend: {
+  		fontFamily: {
+  			hanken: ["'Hanken Grotesk'", 'sans-serif']
+  		},
+  		// Used by the components in src/components/ui
+  		ringWidth: {
+  			3: '3px'
+  		},
   		borderRadius: {
   			lg: 'var(--radius)',
   			md: 'calc(var(--radius) - 2px)',
