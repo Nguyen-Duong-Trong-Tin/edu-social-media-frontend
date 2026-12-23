@@ -1,5 +1,6 @@
-import type { Room, RoomEventCallbacks } from 'livekit-client'
-import { onScopeDispose } from 'vue'
+import type { Room, RoomEvent, RoomEventCallbacks } from 'livekit-client'
+import { onScopeDispose, shallowRef } from 'vue'
+import type { ShallowRef } from 'vue'
 
 import { createContext } from '@/utils/context'
 
@@ -14,4 +15,17 @@ export const useRoomEvent = <E extends keyof RoomEventCallbacks>(
   const events = Array.isArray(event) ? event : [event]
   events.forEach((name) => room.on(name, handler))
   onScopeDispose(() => events.forEach((name) => room.off(name, handler)))
+}
+
+// Something about the room, read again after each of the events
+export const useRoomValue = <T>(
+  events: RoomEvent[],
+  read: (room: Room) => T,
+): Readonly<ShallowRef<T>> => {
+  const room = useRoom()
+  const value = shallowRef(read(room))
+  useRoomEvent(events, () => {
+    value.value = read(room)
+  })
+  return value
 }
